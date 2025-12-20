@@ -205,4 +205,3 @@ crypto-advisor-backend/
 - Test onboarding completion
 - Test dashboard content retrieval
 - Test feedback submission
-- Handle API failures gracefully
