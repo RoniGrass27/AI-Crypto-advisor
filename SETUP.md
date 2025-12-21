@@ -38,12 +38,11 @@ npm run dev
 
 ### 3. Frontend Setup (5 minutes)
 
-The frontend is in a **separate folder/repository**. Navigate to your frontend directory:
+The frontend is in the `client/` folder of this repository:
 
 ```bash
-# Navigate to your frontend folder (separate location)
-cd ../crypto-advisor-frontend
-# OR navigate to wherever your frontend folder is located
+# Navigate to client folder
+cd client
 
 # Install dependencies
 npm install

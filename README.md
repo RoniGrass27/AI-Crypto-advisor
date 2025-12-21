@@ -14,7 +14,7 @@ npm run dev
 
 **Frontend:**
 ```bash
-cd crypto-advisor-frontend
+cd client
 npm install
 # Create .env with VITE_API_URL=http://localhost:3001
 npm run dev
@@ -35,27 +35,29 @@ This project consists of **two separate applications** that work together:
 
 ### Project Structure
 
-This repository contains **only the backend**. The frontend is in a **separate repository/folder**.
+This is a **monorepo** containing both frontend and backend in one repository. Both applications run independently but communicate via REST API.
 
 ```
-AI-Crypto-advisor/          # Backend Repository
-└── server/                  # Backend API (Node.js/Express)
-    ├── index.js            # Server entry point
-    ├── routes/             # API routes
-    ├── models/             # MongoDB models
-    ├── services/           # External API integrations
-    └── middleware/         # Auth & validation
-
-crypto-advisor-frontend/     # Frontend Repository (separate)
-└── src/                    # React application source
-    ├── components/         # React components
-    ├── services/           # API service layer
-    └── ...
+AI-Crypto-advisor/          # Main Repository
+├── server/                 # Backend API (Node.js/Express)
+│   ├── index.js           # Server entry point
+│   ├── routes/            # API routes
+│   ├── models/            # MongoDB models
+│   ├── services/          # External API integrations
+│   └── middleware/        # Auth & validation
+│
+└── client/                # Frontend (React/Vite)
+    ├── src/               # React application source
+    │   ├── components/    # React components
+    │   ├── services/      # API service layer
+    │   └── ...
+    ├── package.json
+    └── vite.config.js
 ```
 
 **Architecture:**
-- **Backend**: This repository (`AI-Crypto-advisor`) - Node.js/Express API server
-- **Frontend**: Separate repository/folder (`crypto-advisor-frontend`) - React/Vite application
+- **Backend**: `server/` folder - Node.js/Express API server
+- **Frontend**: `client/` folder - React/Vite application
 - **Communication**: Frontend communicates with backend via REST API
 
 ---
@@ -121,13 +123,12 @@ The backend API will be available at `http://localhost:3001`
 
 ## 🎨 Frontend Setup
 
-The frontend is in a **separate folder/repository**. Navigate to your frontend directory:
+The frontend is in the `client/` folder of this repository.
 
-### 1. Navigate to the frontend directory
+### 1. Navigate to the client directory
 
 ```bash
-cd ../crypto-advisor-frontend
-# OR navigate to wherever your frontend folder is located
+cd client
 ```
 
 ### 2. Install dependencies
@@ -156,19 +157,28 @@ The frontend will be available at `http://localhost:5173` (or the port Vite assi
 
 ## 🎯 Running the Complete Application
 
+**Important:** Both backend and frontend run as **separate processes**. They are independent applications that communicate via HTTP API.
+
 ### Option 1: Two Terminal Windows (Recommended)
 
 **Terminal 1 - Backend:**
 ```bash
 cd server
-npm run dev
+npm install          # First time only
+npm run dev          # Starts backend on http://localhost:3001
 ```
 
 **Terminal 2 - Frontend:**
 ```bash
-cd crypto-advisor-frontend  # navigate to your frontend folder
-npm run dev
+cd client
+npm install          # First time only
+npm run dev          # Starts frontend on http://localhost:5173
 ```
+
+**How they work together:**
+- Backend runs on port 3001 and serves API endpoints
+- Frontend runs on port 5173 and makes HTTP requests to the backend
+- When you open `http://localhost:5173` in your browser, the frontend code runs in the browser and calls `http://localhost:3001/api/*` for data
 
 ### Option 2: Using npm scripts (if configured)
 
@@ -191,7 +201,7 @@ npm run dev:all
   - Crypto memes from Reddit API
 - **Feedback System**: Stores user feedback (thumbs up/down) for content
 
-### Frontend (`crypto-advisor-frontend/`)
+### Frontend (`client/`)
 - **User Interface**: React-based dashboard
 - **Authentication UI**: Login/signup forms
 - **Onboarding Flow**: Multi-step preference collection
@@ -303,11 +313,19 @@ npm run dev:all
 
 ## 📝 Notes for Interviewers/Reviewers
 
-1. **Two Separate Repositories**: This repository contains **only the backend**. The frontend is in a separate repository/folder. They communicate via REST API.
+1. **Monorepo Structure**: This repository contains both frontend (`client/`) and backend (`server/`) in one repository. They are separate applications that run independently.
+
+2. **No Duplication**: The `client/` folder in this repo is the actual frontend application. If you previously had a separate `crypto-advisor-frontend` folder locally, that was the same code - now it's in the repo for easy sharing.
+
+3. **How It Works**: 
+   - Backend (`server/`) runs as a Node.js process on port 3001
+   - Frontend (`client/`) runs as a Vite dev server on port 5173
+   - Frontend makes HTTP requests to backend API endpoints
+   - They are completely separate - you can even run them on different machines
 
 2. **Running the App**: 
    - **Backend**: `cd server && npm install && npm run dev` (runs on port 3001)
-   - **Frontend**: Navigate to frontend folder, then `npm install && npm run dev` (runs on port 5173)
+   - **Frontend**: `cd client && npm install && npm run dev` (runs on port 5173)
    - Access the app at `http://localhost:5173`
 
 3. **Environment Setup**: 
