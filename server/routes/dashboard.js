@@ -21,50 +21,61 @@ router.get("/", auth, async (req, res) => {
       });
     }
 
-    // Check if user wants each content type
-    const wantsNews = userPreferences.contentTypes.includes("Market News");
-    const wantsCharts = userPreferences.contentTypes.includes("Charts");
-    const wantsInsight = userPreferences.contentTypes.includes("Social") || true; // Always show insight
-    const wantsMeme = userPreferences.contentTypes.includes("Fun");
+    // Determine user preferences for content types
+    const contentTypes = userPreferences.contentTypes || [];
+    const isNewsPreferred = contentTypes.includes("Market News");
+    const isChartsPreferred = contentTypes.includes("Charts");
+    const isSocialPreferred = contentTypes.includes("Social");
+    const isFunPreferred = contentTypes.includes("Fun");
 
+    // Adjust content amounts based on preferences
+    // Preferred sections get more content, non-preferred get less
+    const newsLimit = isNewsPreferred ? 5 : 3;
+    const cryptoAssets = userPreferences.cryptoAssets || [];
+    
+    // Always fetch all 4 content types for dashboard
     // Fetch all content in parallel
     const [news, prices, meme] = await Promise.allSettled([
-      wantsNews ? getCryptoNews(5) : Promise.resolve([]),
-      wantsCharts ? getCoinPrices(userPreferences.cryptoAssets) : Promise.resolve([]),
-      wantsMeme ? getCryptoMeme() : Promise.resolve(null),
+      getCryptoNews(newsLimit),
+      cryptoAssets.length > 0 ? getCoinPrices(cryptoAssets) : Promise.resolve([]),
+      getCryptoMeme(),
     ]);
 
     // Generate AI insight (needs market data)
     let insight = null;
-    if (wantsInsight) {
-      try {
-        const marketData = prices.status === "fulfilled" ? prices.value : [];
-        insight = await generateInsight(
-          {
-            cryptoAssets: userPreferences.cryptoAssets,
-            investorType: userPreferences.investorType,
-          },
-          marketData
-        );
-      } catch (error) {
-        console.error("Error generating insight:", error);
-        insight = "Daily insight unavailable at this time.";
-      }
+    try {
+      const marketData = prices.status === "fulfilled" ? prices.value : [];
+      insight = await generateInsight(
+        {
+          cryptoAssets: userPreferences.cryptoAssets,
+          investorType: userPreferences.investorType,
+        },
+        marketData
+      );
+    } catch (error) {
+      console.error("Error generating insight:", error);
+      insight = "Daily insight unavailable at this time.";
     }
 
-    // Build response
+    // Build response - always return all 4 sections with priority information
     const dashboard = {
-      news: wantsNews && news.status === "fulfilled" ? news.value : [],
-      prices: wantsCharts && prices.status === "fulfilled" ? prices.value : [],
-      insight: wantsInsight
-        ? {
-            id: `insight-${new Date().toISOString().split("T")[0]}`,
-            content: insight,
-            investorType: userPreferences.investorType,
-            timestamp: new Date().toISOString(),
-          }
-        : null,
-      meme: wantsMeme && meme.status === "fulfilled" ? meme.value : null,
+      news: news.status === "fulfilled" ? news.value : [],
+      prices: prices.status === "fulfilled" ? prices.value : [],
+      insight: {
+        id: `insight-${new Date().toISOString().split("T")[0]}`,
+        content: insight,
+        investorType: userPreferences.investorType,
+        timestamp: new Date().toISOString(),
+      },
+      meme: meme.status === "fulfilled" ? meme.value : null,
+      // Include content type preferences for frontend to prioritize sections
+      preferences: {
+        preferredTypes: contentTypes,
+        isNewsPreferred,
+        isChartsPreferred,
+        isSocialPreferred,
+        isFunPreferred,
+      },
     };
 
     res.json(dashboard);

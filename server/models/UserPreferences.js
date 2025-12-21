@@ -16,7 +16,7 @@ const userPreferencesSchema = new mongoose.Schema(
     investorType: {
       type: String,
       required: true,
-      enum: ["HODler", "Day Trader", "NFT Collector", "DeFi Enthusiast", "Other"],
+      enum: ["HODler", "Day Trader", "NFT Collector"],
     },
     contentTypes: {
       type: [String],

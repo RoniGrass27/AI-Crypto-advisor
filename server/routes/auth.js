@@ -1,7 +1,6 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
-const UserPreferences = require("../models/UserPreferences");
 
 const router = express.Router();
 
@@ -29,15 +28,7 @@ router.post("/signup", async (req, res) => {
     const user = new User({ email, name, password });
     await user.save();
 
-    // Create empty user preferences
-    const userPreferences = new UserPreferences({
-      userId: user._id,
-      cryptoAssets: [],
-      investorType: "",
-      contentTypes: [],
-      completedOnboarding: false,
-    });
-    await userPreferences.save();
+    // UserPreferences will be created during onboarding when user provides their preferences
 
     // Generate JWT token
     const token = jwt.sign(

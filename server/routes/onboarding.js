@@ -23,7 +23,7 @@ router.post("/", auth, async (req, res) => {
     }
 
     // Valid investor types
-    const validInvestorTypes = ["HODler", "Day Trader", "NFT Collector", "DeFi Enthusiast", "Other"];
+    const validInvestorTypes = ["HODler", "Day Trader", "NFT Collector"];
     if (!validInvestorTypes.includes(investorType)) {
       return res.status(400).json({ error: "Invalid investor type" });
     }

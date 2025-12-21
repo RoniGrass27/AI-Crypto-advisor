@@ -38,11 +38,9 @@ async function generateInsight(userData, marketData = []) {
       "HODler": `As a long-term HODler interested in ${cryptoAssets.join(", ")}, provide a brief daily insight (2-3 sentences) about the current market conditions and why holding these assets might be beneficial. Current prices: ${marketSummary || "Data unavailable"}.`,
       "Day Trader": `As a day trader focused on ${cryptoAssets.join(", ")}, provide a brief daily trading insight (2-3 sentences) about short-term opportunities and market movements. Current prices: ${marketSummary || "Data unavailable"}.`,
       "NFT Collector": `As an NFT collector interested in ${cryptoAssets.join(", ")}, provide a brief daily insight (2-3 sentences) about the NFT market and how these cryptocurrencies relate to NFT trading. Current prices: ${marketSummary || "Data unavailable"}.`,
-      "DeFi Enthusiast": `As a DeFi enthusiast interested in ${cryptoAssets.join(", ")}, provide a brief daily insight (2-3 sentences) about DeFi opportunities and protocol developments. Current prices: ${marketSummary || "Data unavailable"}.`,
-      "Other": `As a crypto investor interested in ${cryptoAssets.join(", ")}, provide a brief daily insight (2-3 sentences) about the current market and these assets. Current prices: ${marketSummary || "Data unavailable"}.`,
     };
 
-    const prompt = prompts[investorType] || prompts["Other"];
+    const prompt = prompts[investorType] || prompts["HODler"];
 
     // Call OpenRouter API
     const response = await axios.post(
