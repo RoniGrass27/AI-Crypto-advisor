@@ -27,8 +27,13 @@ Copy-Item .env.example .env
 
 # Edit .env and add your MongoDB URI and JWT_SECRET
 # Minimum required:
+# PORT=3001
 # MONGO_URI=mongodb://localhost:27017/crypto-advisor
 # JWT_SECRET=your-secret-key-here
+# OPENROUTER_API_KEY=your_openrouter_key
+# CRYPTOPANIC_API_KEY=your_cryptopanic_key
+# COINGECKO_API_URL=https://api.coingecko.com/api/v3
+# FRONTEND_URL=http://localhost:5173
 
 # Start the server
 npm run dev
