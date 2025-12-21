@@ -1,2 +1,5 @@
 node_modules
 .env
+
+# Client folder (unused/duplicate - frontend is in separate repository)
+client/
