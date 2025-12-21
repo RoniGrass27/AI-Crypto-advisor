@@ -39,8 +39,10 @@ let memeCache = null;
 const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
 
 /**
- * Get a random crypto meme (rotated daily)
- * @returns {Promise<Object>} Meme object
+ * Get a random crypto meme from Reddit or static fallback
+ * Memes are cached for 24 hours (daily rotation)
+ * Attempts to fetch from Reddit API, falls back to static memes if unavailable
+ * @returns {Promise<Object>} Meme object with id, title, url, imageUrl
  */
 async function getCryptoMeme() {
   try {

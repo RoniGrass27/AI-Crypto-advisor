@@ -26,6 +26,9 @@ const userSchema = new mongoose.Schema(
   }
 );
 
+// Note: email field already has unique: true which automatically creates an index
+// No need to explicitly define it again
+
 // Hash password before saving
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) {

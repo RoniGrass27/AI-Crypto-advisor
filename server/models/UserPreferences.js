@@ -34,5 +34,8 @@ const userPreferencesSchema = new mongoose.Schema(
   }
 );
 
+// Note: userId field already has unique: true which automatically creates an index
+// No need to explicitly define it again
+
 module.exports = mongoose.model("UserPreferences", userPreferencesSchema);
 

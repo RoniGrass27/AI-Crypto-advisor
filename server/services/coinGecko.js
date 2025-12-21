@@ -7,9 +7,10 @@ let priceCache = {};
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
 /**
- * Get coin prices for specified crypto assets
- * @param {string[]} cryptoAssets - Array of coin IDs (e.g., ['bitcoin', 'ethereum'])
- * @returns {Promise<Array>} Array of coin price data
+ * Get coin prices for specified crypto assets from CoinGecko API
+ * Includes caching for 5 minutes to reduce API calls
+ * @param {string[]} cryptoAssets - Array of coin IDs or common names (e.g., ['bitcoin', 'ethereum', 'BTC', 'ETH'])
+ * @returns {Promise<Array>} Array of coin price objects with id, name, price, change24h, volume24h, marketCap
  */
 async function getCoinPrices(cryptoAssets) {
   try {

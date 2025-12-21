@@ -9,11 +9,12 @@ const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
 
 /**
  * Generate AI insight based on user preferences and market data
+ * Uses OpenRouter API with a free LLM model to provide personalized insights
  * @param {Object} userData - User preferences and data
  * @param {string[]} userData.cryptoAssets - User's preferred crypto assets
- * @param {string} userData.investorType - User's investor type
+ * @param {string} userData.investorType - User's investor type (HODler, Day Trader, NFT Collector)
  * @param {Array} marketData - Current market data (coin prices)
- * @returns {Promise<string>} AI-generated insight
+ * @returns {Promise<string>} AI-generated insight as a string
  */
 async function generateInsight(userData, marketData = []) {
   try {
@@ -80,7 +81,11 @@ async function generateInsight(userData, marketData = []) {
 
     return insight;
   } catch (error) {
-    console.error("OpenRouter API error:", error.message);
+    // Log error only if API key is configured and it's not a rate limit (429)
+    // Rate limits are expected with free tier - don't spam console
+    if (OPENROUTER_API_KEY && error.response?.status !== 429) {
+      console.error("OpenRouter API error:", error.response?.status || error.message);
+    }
     
     // Fallback insight
     const fallbackInsights = [

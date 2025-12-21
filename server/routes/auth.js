@@ -1,6 +1,7 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { isValidEmail, sanitizeString, validatePassword } = require("../utils/validation");
 
 const router = express.Router();
 
@@ -14,18 +15,34 @@ router.post("/signup", async (req, res) => {
       return res.status(400).json({ error: "All fields are required" });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({ error: "Password must be at least 6 characters" });
+    // Email validation
+    if (!isValidEmail(email)) {
+      return res.status(400).json({ error: "Invalid email format" });
     }
 
+    // Name validation (trim and check length)
+    const trimmedName = sanitizeString(name);
+    if (trimmedName.length < 2) {
+      return res.status(400).json({ error: "Name must be at least 2 characters" });
+    }
+
+    // Password validation
+    const passwordValidation = validatePassword(password);
+    if (!passwordValidation.valid) {
+      return res.status(400).json({ error: passwordValidation.error });
+    }
+
+    // Normalize email for consistent lookup
+    const normalizedEmail = sanitizeString(email).toLowerCase();
+
     // Check if user already exists
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(400).json({ error: "User already exists" });
     }
 
-    // Create user
-    const user = new User({ email, name, password });
+    // Create user (email is normalized by mongoose schema, name is trimmed)
+    const user = new User({ email: normalizedEmail, name: trimmedName, password });
     await user.save();
 
     // UserPreferences will be created during onboarding when user provides their preferences
@@ -62,8 +79,14 @@ router.post("/login", async (req, res) => {
       return res.status(400).json({ error: "Email and password are required" });
     }
 
-    // Find user
-    const user = await User.findOne({ email });
+    // Email validation
+    if (!isValidEmail(email)) {
+      return res.status(400).json({ error: "Invalid email format" });
+    }
+
+    // Find user (email is normalized for consistent lookup)
+    const normalizedEmail = sanitizeString(email).toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
     if (!user) {
       return res.status(401).json({ error: "Invalid credentials" });
     }
